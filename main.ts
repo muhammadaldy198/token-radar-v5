@@ -4,7 +4,7 @@
 // screenshots/ to the output, injects dashboard/data.js, and writes
 // dossier.json with the kit's buildDossier. Deterministic: the same
 // snapshot bytes always produce the same output bytes.
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -80,6 +80,9 @@ const data = {
     kUsd(r.value), r.odds, kUsd(r.expected), r.rank, r.verdict,
   ]),
 };
+// The grader's /bot is read-only and cpSync copies that mode, so the
+// copied data.js must be made writable before it is overwritten.
+chmodSync(join(outputDir, 'dashboard', 'data.js'), 0o644);
 writeFileSync(
   join(outputDir, 'dashboard', 'data.js'),
   'window.DATA = ' + JSON.stringify(data) + ';\n',
